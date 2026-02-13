@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>anonymous link</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Playball&family=Montserrat:wght@800&family=Roboto+Slab:wght@700&display=swap" rel="stylesheet">
+
+<style>
+body {
+    margin: 0;
+    height: 100vh;
+    overflow: hidden;
+    color: white;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    perspective: 1000px;
+    background:
+        radial-gradient(circle at 20% 80%, rgba(255,0,60,0.25), transparent 40%),
+        radial-gradient(circle at 80% 20%, rgba(255,0,0,0.2), transparent 40%),
+        linear-gradient(135deg, #1b0000, #400000, #800000);
+}
+
+.main-content {
+    transform: translateZ(40px);
+    padding: 40px;
+    border-radius: 25px;
+    backdrop-filter: blur(12px);
+    background: rgba(0,0,0,0.35);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.8);
+}
+
+button {
+    font-family: 'Roboto Slab', serif;
+    padding: 15px 35px;
+    margin: 10px;
+    border-radius: 40px;
+    border: 2px solid white;
+    background: rgba(0,0,0,0.5);
+    color: white;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+button:hover {
+    background: red;
+    box-shadow: 0 0 20px red;
+    transform: scale(1.1);
+}
+
+.hidden { display: none; }
+
+.floating-hearts span {
+    position: absolute;
+    color: rgba(255,0,0,0.25);
+    animation: floatUp linear infinite;
+}
+
+@keyframes floatUp {
+    0% { transform: translateY(100vh); }
+    100% { transform: translateY(-120vh); }
+}
+
+#whatsappLink { cursor:pointer; color:#0f0; text-decoration:underline; margin-top:15px; }
+</style>
+</head>
+
+<body>
+
+<div class="floating-hearts" id="hearts"></div>
+
+<div class="main-content">
+
+<div id="page1">
+    <h1 style="font-family:Bangers;">Mummy, Will you be my Val??</h1>
+    <button id="yesBtn">YES</button>
+    <button id="noBtn">NO</button>
+
+    <p id="volumeHint" style="opacity:0; transition:opacity 0.5s; font-size:14px; margin-top:10px;">
+        psst… turn your volume up a little 💌
+    </p>
+</div>
+
+<div id="page2" class="hidden">
+    <h2 style="font-family:Playball;">Select 3 Gift Preferences</h2>
+    <form id="giftForm">
+        <input type="checkbox" name="gift" value="Wine"> Wine<br>
+        <input type="checkbox" name="gift" value="Perfume"> Perfume<br>
+        <input type="checkbox" name="gift" value="Skincare"> Skincare<br>
+        <button type="submit">SUBMIT</button>
+    </form>
+</div>
+
+<div id="page3" class="hidden">
+    <h1 style="font-family:Montserrat;">YAYYYY! I LOVE YOU MUMMYYY</h1>
+    <p id="countdown"></p>
+    <p id="selectedGifts"></p>
+    <p id="whatsappLink"></p>
+    <button onclick="window.close()">OFFICIALLY BOOKED UNTIL FURTHER NOTICE</button>
+</div>
+
+</div>
+
+<audio id="bgMusic" loop>
+  <source src="bestpart.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+
+// Floating hearts
+const heartContainer = document.getElementById("hearts");
+for(let i=0;i<25;i++){
+    let span = document.createElement("span");
+    span.innerHTML = "❤";
+    span.style.left = Math.random()*100 + "vw";
+    span.style.fontSize = (15 + Math.random()*25) + "px";
+    span.style.animationDuration = (12 + Math.random()*10) + "s";
+    span.style.animationDelay = (Math.random()*10) + "s";
+    heartContainer.appendChild(span);
+}
+
+// YES / NO buttons
+let noBtn = document.getElementById("noBtn");
+let yesBtn = document.getElementById("yesBtn");
+let noScale = 1;
+let yesScale = 1;
+
+noBtn.addEventListener("click", function(){
+    if(noScale > 0.6){
+        noScale -= 0.05;
+        yesScale += 0.03;
+        noBtn.style.transform = "scale(" + noScale + ")";
+        yesBtn.style.transform = "scale(" + yesScale + ")";
+    }
+});
+
+// iPhone-safe YES button with music + hint + fade-in volume
+yesBtn.onclick = function(){
+
+    const music = document.getElementById("bgMusic");
+    const hint = document.getElementById("volumeHint");
+
+    hint.style.opacity = 1;
+    setTimeout(function(){
+        hint.style.opacity = 0;
+    }, 2000);
+
+    // MUST be inside click event for iPhone
+    music.volume = 0;
+    music.play().then(() => {
+        // gradual fade-in
+        let vol = 0;
+        function fade() {
+            if(vol < 0.35){
+                vol += 0.01;
+                music.volume = vol;
+                setTimeout(fade, 100);
+            }
+        }
+        fade();
+    }).catch(err => console.log("Music play failed:", err));
+
+    document.getElementById("page1").classList.add("hidden");
+    document.getElementById("page2").classList.remove("hidden");
+};
+
+// Limit to 3 gifts
+let checkboxes = document.querySelectorAll('input[name="gift"]');
+checkboxes.forEach(cb => {
+    cb.addEventListener('change', () => {
+        let checked = document.querySelectorAll('input[name="gift"]:checked');
+        if(checked.length > 3){
+            cb.checked = false;
+            alert("You can only choose 3 gifts.");
+        }
+    });
+});
+
+// Submit gifts
+document.getElementById("giftForm").onsubmit = function(e){
+    e.preventDefault();
+
+    let selected = [];
+    document.querySelectorAll('input[name="gift"]:checked')
+    .forEach(cb => selected.push(cb.value));
+
+    document.getElementById("selectedGifts").innerHTML =
+        "Selected: " + selected.join(", ");
+
+    let hostedURL = "https://t1-na-hub.github.io/valentine-link/";
+    let message = "Valentine choices: " + selected.join(", ") +
+                  "\nCheck out the Valentine page here: " + hostedURL;
+
+    window.open("https://wa.me/?text=" + encodeURIComponent(message), "_blank");
+
+    let linkEl = document.getElementById("whatsappLink");
+    linkEl.innerHTML = "Click here if WhatsApp didn't open automatically";
+    linkEl.onclick = function(){
+        window.open("https://wa.me/?text=" + encodeURIComponent(message), "_blank");
+    };
+
+    document.getElementById("page2").classList.add("hidden");
+    document.getElementById("page3").classList.remove("hidden");
+};
+
+// Countdown
+let futureDate = new Date();
+futureDate.setDate(futureDate.getDate() + 3);
+
+function updateCountdown(){
+    let now = new Date();
+    let diff = futureDate - now;
+
+    let days = Math.floor(diff/(1000*60*60*24));
+    let hours = Math.floor((diff%(1000*60*60*24))/(1000*60*60));
+    let minutes = Math.floor((diff%(1000*60*60))/(1000*60));
+    let seconds = Math.floor((diff%(1000*60))/1000);
+
+    document.getElementById("countdown").innerHTML =
+        days + "d " + hours + "h " + minutes + "m " + seconds + "s";
+}
+
+setInterval(updateCountdown,1000);
+updateCountdown();
+
+</script>
+
+</body>
+</html>
